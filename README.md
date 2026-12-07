@@ -17,18 +17,31 @@ line to register it.
 
 ## Updating a formula
 
-There is no automation. After tagging `vX.Y.Z` in the source repo:
+There is no automation. After tagging `vX.Y.Z` in the source repo, work in the
+tap checkout (`cd "$(brew --repository caboose-ai/tap)"`), because `brew` builds
+the formula from there. If you edit in another clone instead, push first and run
+`brew update` before step 3.
 
 1. In `Formula/<name>.rb`, point `url` at
    `https://github.com/caboose-ai/<name>/archive/refs/tags/vX.Y.Z.tar.gz`.
-2. Set `sha256` to the output of `curl -fsSL <url> | sha256sum`.
+2. Set `sha256` from the tarball saved to a file, so a failed download stops
+   instead of hashing nothing:
+
+   ```bash
+   curl -fsSLo /tmp/<name>.tar.gz <url> && shasum -a 256 /tmp/<name>.tar.gz
+   ```
+
+   A hash starting `e3b0c442` is the hash of an empty file, so the download
+   failed.
 3. Check it:
 
    ```bash
-   brew install --build-from-source caboose-ai/tap/<name>
+   brew reinstall --build-from-source caboose-ai/tap/<name>
    brew test caboose-ai/tap/<name>
    brew audit --strict caboose-ai/tap/<name>
    ```
+
+4. Commit and push the formula change.
 
 ## License
 
