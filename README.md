@@ -1,5 +1,9 @@
 # Caboose AI Homebrew Tap
 
+<!-- badges:start -->
+[![license](https://img.shields.io/github/license/caboose-ai/homebrew-tap)](https://github.com/caboose-ai/homebrew-tap/blob/main/LICENSE)
+<!-- badges:end -->
+
 Homebrew formulae for Caboose AI command-line tools, for macOS and Linux.
 
 ```bash
