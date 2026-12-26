@@ -1,0 +1,30 @@
+name: audit
+# brew audit (strict) and brew style on every formula in this tap.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Homebrew/actions/setup-homebrew@main
+      - name: Link this checkout as the tap caboose-ai/tap
+        run: |
+          set -euo pipefail
+          taps="$(brew --repository)/Library/Taps/caboose-ai"
+          mkdir -p "$taps"
+          ln -s "$GITHUB_WORKSPACE" "$taps/homebrew-tap"
+      - name: brew audit --strict
+        run: |
+          set -euo pipefail
+          for f in Formula/*.rb; do
+            name="caboose-ai/tap/$(basename "$f" .rb)"
+            brew audit --strict --formula "$name"
+            echo "brew audit --strict $name: ok" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - name: brew style
+        run: brew style caboose-ai/tap
